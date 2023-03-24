@@ -1,4 +1,4 @@
-Welcome to the share_with wiki!
+# Welcome to the share_with wiki!
 
 *ShareWith* gem is a library that targets the creation of sharing links from the most popular
 social networks in the HTML format, but also offers a system to outline the service description
