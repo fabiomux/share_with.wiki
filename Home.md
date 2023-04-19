@@ -59,6 +59,18 @@ of these classes:
   single instruction, and to cache and reinitialize a service object without building it twice. It must be
   thought like a *provider of cached services*.
 
+### ShareWith::Service
+
+
+
+### ShareWith::Collection
+
+```ruby
+require "share_with"
+
+collection = ShareWith::Collection.new(services: ["twitter", "facebook", "linkedin"])
+```
+
 ## Services in detail
 
 Every service is based upon four main sections, as we have seen above, let's describe them individually.
@@ -79,20 +91,49 @@ This is where a service is declared and contains the basic fields:
   replaced after being properly encoded or escaped. The parameters can refer also to some other no-standard field
   added in the *info* section.
 
-The parameters tags are surrounded by the angular parenthesis `<>`, and they use the dot notation under the *params*
-namespace (*<params.fieldname>*), for example: *<params.url>*, *<params.title>*.
-As said above also the fields from the *info* section can be referenced: *<info.name>*, *<info.url>*.
+The parameters references are surrounded by the angular parenthesis `<>`, and they use the dot notation under the
+*params* namespace (*<params.fieldname>*), for example: *<params.url>*, *<params.title>*.
+As said above also the fields from the *info* section can be referenced: *<info.name>*, *<info.classname>*.
+
+```yaml
+info:
+  :name: 'My custom service'
+  :classname: 'my-custom-service'
+  :link: 'https://my-custom-service.org/?s=<params.url>&t=<params.title>'
+  
+```
 
 ### Params
 
-The params section describes all the parameters used inside the templates or referenced within the *link* field.
+The *params* section describes all the parameters used inside the templates or referenced within the *link* field.
 Each parameter is identified by a key and contains several subkeys depending on the *type*.
-The params structure is so defined:
+
+This is how it is structured:
+
+**param_name**
+: It is a string containing only lowercase letters and the underscore character `_` to separate the words, it identifies
+  the parameter and represents the reference used elsewhere in the template.
+
+**default**
+: The default value.
+
+**type**
+: It defines a parameter as one of the supported types: boolean, integer, string_list, select, encoded_text,
+  plain_text, encoded_url_param, reference.
+
+**options**
+: This is the list of valid values for a *select* data type.
+
 ```yaml
 params:
-  param_name:
-    :type: param_type
-    :default: 'default value'
-  param2_name:
+  :param_name:
+    :type: integer
+    :default: 100
+  :param2_name:
+    :type: select
+    :default: first_value
+    :options: 
+      first_value: First
+      second_value: Second
     ...
 ```
