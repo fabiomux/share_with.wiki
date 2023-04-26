@@ -1,16 +1,16 @@
-# Welcome to the share_with wiki!
+# Welcome to the ShareWith Wiki!
 
 *ShareWith* gem is a library that targets the creation of sharing links from the most popular
 social networks in the HTML format, but also offers a system to outline the service description
-with a set of parameters that can be represented in a *YAML* file.
+and template with a meta-language represented in a *YAML* file.
 
 The rules to implement that templating language are few and simple.
 
 The so-structured *YAML* file contains sections that:
 1. Define the general *info* of the service itself;
 2. declare the *params* included in the other sections with their types;
-3. define the main *templates*;
-4. and describes *includes*: portions of a template that can be included in other templates.
+3. define the *templates* to render these info in HTML code;
+4. and therefore uses *includes*: portions of a template that can be reused in other templates.
 
 These four sections are the only parts that describe a service: every service must contain at least
 the first section and can contain or inherit the other three.
@@ -18,11 +18,15 @@ the first section and can contain or inherit the other three.
 *Inheritance* and *Extension* mechanisms are implemented to avoid repeating the same portions of code
 to achieve similar goals.
 
-The former helps to inherit the same templates, and the latter extends and overrides variable details,
-like the icon attribution system.
+The former helps to inherit the same templates, and it is defined in the scheme itself, the latter
+extends and overrides variable details, like the icon attribution system, and is accessible run-time.
 
-There is no other logic inside this templating system: as for the MVC pattern all the logic must stay
-outside the view and inside the controller and this is an attempt to achieve this rule!
+Looking at the defined services, the standard inherited template is *_base* which contains the *icon*,
+*icon_and_text*, *text* templates, and the declaration of all the params needed to encode a standard
+service making use of these templates.
+
+The library's methods will instantiate these directives into objects that can be used directly or within
+other libraries with ease.
 
 ## Installation
 
@@ -55,20 +59,68 @@ of these classes:
 : Returns an object to handle the requested service built upon the YAML file directives.
 
 **ShareWith::Collection**
-: Implements a list of services at once and provides some helper methods to write the same param with a
-  single instruction, and to cache and reinitialize a service object without building it twice. It must be
-  thought like a *provider of cached services*.
+: Implements a list of services at once, provides some helper methods to write the same param with a
+  single instruction, and cache and reinitialize a service object without building it twice. It must be
+  thought like a *provider of services*.
 
 ### ShareWith::Service
 
+This class accepts the service name as mandatory param and an optional hash with any of these keys:
+**path**
+: Other paths where look for custom services.
 
-
-### ShareWith::Collection
+**extended_with**
+: this is the layer that is used to extend the service in the form: "*<filename>*.*<key>*"
 
 ```ruby
 require "share_with"
 
+service = ShareWith::Service.new("twitter")
+```
+
+Once the object has been instantiated its params must be assigned, for that there is a couple of methods:
+**set_param**
+: it assigns the value to a param referenced by its key, ending quietly if the param doesn't exist.
+
+**set_value**
+: it assigns the value to a param referenced by its key and raises an error when it doesn't exist.
+
+```ruby
+service.set_param("url", "https://freeaptitude.altervista.org/projects/share-with.html")
+service.set_param("title", "Share With gem project page")
+service.set_param("hashtags", "ruby,programming,gem")
+...
+```
+
+When the param list is filled, we can render the object in one of the available templates.
+
+In that case, having the *twitter* service inherited the *_base* file, the basic templates are available:
+```ruby
+service.render("icon")
+```
+
+### ShareWith::Collection
+
+This class doesn't make much more but just makes things easier when handling multiple services at once.
+```ruby
+require "share_with"
+
 collection = ShareWith::Collection.new(services: ["twitter", "facebook", "linkedin"])
+```
+
+For example, we can assign the same param to all three:
+```ruby
+collection.set_param_to_all("url", "https://freeaptitude.altervista.org/projects/share-with.html")
+```
+
+But also to a single service:
+```ruby
+collection.set_param("twitter", "hashtags", "ruby,programming,gem")
+```
+
+Or a subset of them:
+```ruby
+collection.set_param_to(["twitter", "linkedin"], "title", "Just a test")
 ```
 
 ## Services in detail
@@ -88,7 +140,7 @@ This is where a service is declared and contains the basic fields:
 
 **link**
 : The link used to share the content within the service, contains tags referencing parameters that must be
-  replaced after being properly encoded or escaped. The parameters can refer also to some other no-standard field
+  replaced after being properly encoded or escaped. The parameters can also refer to some other no-standard field
   added in the *info* section.
 
 The parameters references are surrounded by the angular parenthesis `<>`, and they use the dot notation under the
@@ -107,6 +159,9 @@ info:
 
 The *params* section describes all the parameters used inside the templates or referenced within the *link* field.
 Each parameter is identified by a key and contains several subkeys depending on the *type*.
+
+The *type* only tells how the param will be encoded, to check whether or not it is valid will be a matter of
+the procedure that uses it.
 
 This is how it is structured:
 
