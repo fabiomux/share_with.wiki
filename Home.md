@@ -65,7 +65,9 @@ of these classes:
 
 ### ShareWith::Service
 
-This class accepts the service name as mandatory param and an optional hash with any of these keys:
+This class accepts the **service name**, which is also the service filename without extension, as mandatory
+param and an optional hash with any of these keys:
+
 **path**
 : Other paths where look for custom services.
 
@@ -79,6 +81,7 @@ service = ShareWith::Service.new("twitter")
 ```
 
 Once the object has been instantiated its params must be assigned, for that there is a couple of methods:
+
 **set_param**
 : it assigns the value to a param referenced by its key, ending quietly if the param doesn't exist.
 
@@ -89,12 +92,31 @@ Once the object has been instantiated its params must be assigned, for that ther
 service.set_param("url", "https://freeaptitude.altervista.org/projects/share-with.html")
 service.set_param("title", "Share With gem project page")
 service.set_param("hashtags", "ruby,programming,gem")
-...
 ```
 
 When the param list is filled, we can render the object in one of the available templates.
 
 In that case, having the *twitter* service inherited the *_base* file, the basic templates are available:
+```ruby
+service.render("icon")
+```
+
+The **get_param**/**get_value** methods read the value for a specific param key:
+```ruby
+url = service.get_param("url")
+title = service.get_value("title")
+```
+
+The difference between these two methods is the same that exists between the *set_value*/*set_param* methods.
+
+Instead of destroying an object we can simply **reset** all its values:
+```ruby
+service.reset!
+```
+
+Finally we **render** the service to get the HTML string from the invoked template.
+Being almost all services inheriting the *_base* service, we have at least the *icon*, *icon_and_text*, *text*
+templates ready to be used:
 ```ruby
 service.render("icon")
 ```
@@ -108,7 +130,7 @@ require "share_with"
 collection = ShareWith::Collection.new(services: ["twitter", "facebook", "linkedin"])
 ```
 
-For example, we can assign the same param to all three:
+For example, we can assign the same param to all three services implemented:
 ```ruby
 collection.set_param_to_all("url", "https://freeaptitude.altervista.org/projects/share-with.html")
 ```
@@ -123,7 +145,37 @@ Or a subset of them:
 collection.set_param_to(["twitter", "linkedin"], "title", "Just a test")
 ```
 
-## Services in detail
+For each of them, there is the related `set_value` method:
+- set_value
+- set_value_to
+- set_value_to_all
+
+Another method to set a variable to a specific set of services is **set_conditional_param**,
+This method accepts in a single string a list of services comma-separated `,` and the param name
+separated by a colon character `:` from that list.
+```ruby
+collection.set_conditional_param("twitter,linkedin:title", "This is a title")
+```
+
+It comes in helps when the settings are loaded from a configuration file.
+
+We also have the **get_param**/**get_value** methods:
+```ruby
+title = collection.get_param("twitter", "title")
+```
+
+We can reset all the services with the **reset_all!** method or create/reset a service as needed using the
+**create_or_reset** method. Depending on whether a service has been loaded or not it creates an instance or
+reset the related object.
+
+For a collection, we can choose to **render** a single service or render them all at once with **render_all*.
+```ruby
+collection.render("twitter", "icon")
+collection.render_all("icon")
+```
+In the last case, we get as a result a Hash having the service name as key and the rendered HTML code as value.
+
+## Building a service.yml file
 
 Every service is based upon four main sections, as we have seen above, let's describe them individually.
 
@@ -192,3 +244,9 @@ params:
       second_value: Second
     ...
 ```
+
+### Includes
+
+
+
+### Templates
