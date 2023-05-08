@@ -168,7 +168,7 @@ We can reset all the services with the **reset_all!** method or create/reset a s
 **create_or_reset** method. Depending on whether a service has been loaded or not it creates an instance or
 reset the related object.
 
-For a collection, we can choose to **render** a single service or render them all at once with **render_all*.
+For a collection, we can choose to **render** a single service or render them all at once with **render_all**.
 ```ruby
 collection.render("twitter", "icon")
 collection.render_all("icon")
@@ -247,6 +247,51 @@ params:
 
 ### Includes
 
+Here is the first bite of the templating system: this section includes a re-usable part of the global templates
+that can be referenced by their name.
 
+The *includes* are meant to be embedded into the templates so think of them as optional chunks of code that are included
+in different templates:
+```yaml
+:includes:
+  :service_icon:
+    :content:
+      img:
+        :attr:
+          src: '<params.icon>'
+          alt: 'Share with <info.name>'
+          width: '<params.icon_width>'
+          height: '<params.icon_height>'
+```
+
+The HTML code is assembled in a tree under the *:content* key, the *:attr* key contains the HTML attributes.
+
+In the example above the *includes* named *service_icon* is simply an *img* HTML tag with some parameters filled
+
+At this point the references within the angular brackets should be clear enough to be understood.
 
 ### Templates
+
+This is the last part and can be seen as an extended version of the includes, working in the same way:
+```yaml
+:templates:
+  :icon:
+    :content:
+      a:
+        :attr:
+          href: '<info.link>'
+          title: 'Share with <info.name>'
+          class: 'share-with-<info.classname>'
+        :content: '<includes.service_icon>'
+  :icon_and_text:
+    :content:
+      a:
+        :attr:
+          href: '<info.link>'
+          title: 'Share with <info.name>'
+          class: 'share-with-<info.classname>'
+        :content: '<includes.service_icon> <info.name>'
+
+```
+
+Maybe is even more clear how the *:content* and *:attr* keys are used.
