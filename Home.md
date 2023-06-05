@@ -36,7 +36,7 @@ There are two equivalent methods using *Bundler*.
 
 Just like other gems, it can be installed by including the gem name in the *Gemfile* file:
 ```ruby
-gem 'jekyll-disqus-plugin'
+gem 'share_with'
 ```
 
 Then with `bundler` from the terminal download it and *bundle* to the project:
